@@ -1,0 +1,29 @@
+{
+  "name": "Kopek",
+  "short_name": "Kopek",
+  "description": "Where your money went: today, this month and this year.",
+  "start_url": "/kopek/",
+  "scope": "/kopek/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#B35C1E",
+  "icons": [
+    {
+      "src": "/kopek/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/kopek/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/kopek/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# Kopek exchange rates: every few hours, reads the Central Bank of Armenia's USD rate and the
+# banks' rates on rate.am, and publishes them as rates.json on the "rates" branch, where the
+# app reads it (https://raw.githubusercontent.com/<owner>/kopek/rates/rates.json).
+# deploy-pages.mjs copies this file here from scripts/rates-workflow.yml.
+name: Exchange rates
+
+on:
+  schedule:
+    - cron: '20 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rates
+  cancel-in-progress: false
+
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/rates
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch rates
+        run: |
+          mkdir out
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/rates/rates.json" -o out/rates.json || rm -f out/rates.json
+          node .github/rates/fetch-rates.mjs out/rates.json
+      - name: Publish rates.json
+        working-directory: out
+        run: |
+          git init -q -b rates
+          git add rates.json
+          git -c user.name="kopek-rates" -c user.email="actions@users.noreply.github.com" commit -q -m "Rates $(date -u +%Y-%m-%dT%H:%M)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" rates
